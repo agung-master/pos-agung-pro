@@ -6,7 +6,7 @@
 // ==================================================================================
 // >>>>>>>>>>  TEMPEL DISINI URL CODE.GS (WEB APP, berakhiran /exec) DI BAWAH INI  <<<<<<<<<<
 // ==================================================================================
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_YO2rD5zWbz_IZNubmSGiSkf7d_CcC4hDtGNt9icPzN5R0KXR--b9ojR6WWrLvfCK/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbytzJZxAkAIMDAbnwNB0KlBb5AhVPv6_dPndl6phKTxOIE7wYMKNOT_o9hE1CM_aS3K/exec";
 // >>>>>>>>>>  SELESAI. Ini SATU-SATUNYA tempat URL diisi (dipakai kasir dan halaman pesan pelanggan)  <<<<<<<<<<
 
 // MODE PELANGGAN (Pesan di Meja): dibuka dari QR meja, yaitu alamat aplikasi ini + ?c=..&m=..&k=..
@@ -67,7 +67,7 @@ body{
   margin: 0 auto;
   padding: 0 15px;
 }
-.page-content{flex:1;display:none;padding-bottom:80px;}
+.page-content{flex:1;display:none;padding-bottom:92px;}
 .page-content.active{display:block;}
 
 /* AUTH */
@@ -176,9 +176,10 @@ html,body{max-width:100%;overflow-x:hidden;}
   width:100%;height:100px;object-fit:cover;border-radius:8px;margin-bottom:8px;background:#f8fafc;
 }
 .badge-kategori{
-  position:absolute;top:15px;left:15px;background:rgba(255,255,255,0.95);color:#475569;
-  font-size:9px;padding:3px 6px;border-radius:4px;font-weight:bold;box-shadow:0 1px 3px rgba(0,0,0,0.1);z-index:2;
+  position:absolute;top:14px;left:14px;background:rgba(255,255,255,0.92);backdrop-filter:blur(4px);color:#334155;
+  font-size:10px;padding:3px 7px;border-radius:6px;font-weight:700;border:1px solid rgba(148,163,184,0.22);box-shadow:0 1px 3px rgba(0,0,0,0.08);z-index:2;max-width:calc(100% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+.card-katalog-grid:has(.qty-badge.on) .badge-kategori{max-width:calc(100% - 52px);}
 .nama-produk{
   font-weight:bold;color:#1e293b;font-size:12px;margin-bottom:4px;line-height:1.2;
   min-height:28px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
@@ -260,18 +261,18 @@ html,body{max-width:100%;overflow-x:hidden;}
 /* Keranjang & Pembayaran Kanan */
 .payment-panel{background:#fff;border-radius:12px;box-shadow:0 2px 5px rgba(0,0,0,0.05);display:flex;flex-direction:column;overflow:hidden;}
 .panel-header{padding:15px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#475569;font-size:14px;}
-.panel-body{padding:15px;flex:1;overflow-y:auto;min-height:0;}
+.panel-body{padding:12px 15px;flex:1;overflow-y:auto;min-height:0;}
 /* PERBAIKAN 1: Kotak keranjang kosong lebih kecil */
-.list-keranjang-box{max-height:250px;overflow-y:auto;margin-bottom:15px;border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#fafafa; min-height: 60px;}
+.list-keranjang-box{max-height:210px;overflow-y:auto;margin-bottom:12px;border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#fafafa; min-height: 60px;}
 .item-row{display:flex;flex-direction:column;padding:10px 0;border-bottom:1px dashed #e2e8f0;font-size:13px;}
 .item-row:last-child{border-bottom:none;}
 .btn-qty{background:#fff;border:1px solid #cbd5e1;width:28px;height:28px;border-radius:6px;cursor:pointer;font-weight:bold;color:#333;display:inline-flex;align-items:center;justify-content:center;transition:0.2s;}
 .btn-qty:hover{background:#f1f5f9;}
 
-.totals-section{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:15px;margin-bottom:15px;}
-.row-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
-.lbl-subtotal{color:#64748b;font-weight:600;font-size:13px;}
-.lbl-grand{color:var(--red-main);font-weight:800;font-size:20px;}
+.totals-section{background:linear-gradient(180deg,#f8fbff,#f1f5f9);border-top:1px solid #dbeafe;padding:10px 15px;margin:0;flex-shrink:0;}
+.row-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.lbl-subtotal{color:#64748b;font-weight:600;font-size:12px;}
+.lbl-grand{color:var(--red-main);font-weight:800;font-size:18px;}
 
 .payment-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px;}
 .payment-inputs .form-group{display:flex;flex-direction:column;gap:4px;}
@@ -289,7 +290,7 @@ html,body{max-width:100%;overflow-x:hidden;}
   #page-3 .container-max {
     display: flex;
     flex-direction: column;
-    height:calc(100vh - 65px);height:calc(100dvh - 65px); 
+    height:calc(100vh - 70px);height:calc(100dvh - 70px); 
     padding-bottom: 15px;
   }
   .kasir-layout { 
@@ -440,7 +441,7 @@ button,select,input{font-family:inherit;}
 .card-katalog-grid.is-habis,.card-katalog-list.is-habis{opacity:.55;}
 .card-katalog-grid.is-habis .harga-label{color:#94a3b8;}
 .card-katalog-grid:active,.card-katalog-list:active{transform:scale(.97);}
-.qty-badge{position:absolute;top:8px;right:8px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--green-main);color:#fff;font-size:12px;font-weight:bold;display:none;align-items:center;justify-content:center;z-index:3;box-shadow:0 2px 6px rgba(37,99,235,.4);}
+.qty-badge{position:absolute;top:14px;right:14px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--green-main);color:#fff;font-size:12px;font-weight:bold;display:none;align-items:center;justify-content:center;z-index:3;box-shadow:0 2px 6px rgba(37,99,235,.4);}
 .qty-badge.on{display:flex;}
 .card-katalog-grid.in-cart{border-color:var(--green-main);background:#eff6ff;}
 .nama-produk{word-break:break-word;}
@@ -451,7 +452,7 @@ button,select,input{font-family:inherit;}
 
 /* Halaman Penjualan (page-4): daftar produk scroll sendiri */
 #page-4.page-content{padding-bottom:0;}
-#page-4 .container-max{display:flex;flex-direction:column;height:calc(100vh - 65px);height:calc(100dvh - 65px);padding-bottom:12px;}
+#page-4 .container-max{display:flex;flex-direction:column;height:calc(100vh - 70px);height:calc(100dvh - 70px);padding-bottom:12px;}
 #page-4 .page-title-bar{flex-shrink:0;margin-bottom:10px;}
 #page-4 .filter-row{flex-shrink:0;margin-bottom:8px!important;padding-top:4px;padding-bottom:4px;}
 #katalog-penjualan-list{flex:1;min-height:0;overflow-y:auto;background:#fff;border-radius:12px;box-shadow:0 2px 5px rgba(0,0,0,.05);padding:10px;}
@@ -464,7 +465,7 @@ button,select,input{font-family:inherit;}
 
 /* Laptop / layar lebar */
 @media (min-width: 992px) {
-  #page-3 .container-max{height:calc(100vh - 65px);height:calc(100dvh - 65px);}
+  #page-3 .container-max{height:calc(100vh - 70px);height:calc(100dvh - 70px);}
   .grid-menu-pilih{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:12px;}
   .img-produk-grid{height:110px;}
   .nama-produk{font-size:13px;min-height:32px;}
@@ -503,7 +504,8 @@ button,select,input{font-family:inherit;}
   #page-4 .filter-row .pill-search-box{grid-column:1/-1;order:3;}
   #page-4 .filter-row>div:last-child{grid-column:1/-1;order:4;justify-content:flex-end;}
   #page-4 .filter-row .pill-filter,#page-4 .filter-row .pill-search-box{min-width:0;width:100%;}
-  #toast-kasir{bottom:150px;pointer-events:auto;}
+  #toast-kasir{bottom:150px;}
+  #toast-kasir.show{pointer-events:auto;}
   .katalog-info{padding:0 6px 6px;}
 }
 /* HP */
@@ -677,7 +679,7 @@ button,.btn-dash,.nav-item,.card-katalog-grid,.card-katalog-list,.trx-main-row,.
 .dash-credit{text-align:center;font-size:11px;color:#94a3b8;margin:6px 0 10px}
 /* ===== Navigasi dashboard: pencarian, favorit, terakhir dipakai, chip kategori ===== */
 .dash-hide{display:none!important}
-.dash-nav{position:sticky;top:0;z-index:30;background:#f8fafc;padding:8px 10px 6px;border-bottom:1px solid #e2e8f0}
+.dash-nav{position:sticky;top:0;z-index:30;background:#f8fafc;padding:10px 12px 8px;border:1px solid rgba(147,197,253,.45);border-radius:14px;margin-bottom:8px;box-shadow:0 4px 12px -6px rgba(37,99,235,.16)}
 .dash-search{position:relative}
 .dash-search>i.fa-magnifying-glass{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:14px;pointer-events:none}
 .dash-search input{width:100%;box-sizing:border-box;padding:11px 38px 11px 36px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;background:#fff;outline:none}
@@ -832,9 +834,11 @@ select.input-box:focus{background-color:#fff;}
 html,body{max-width:100%;overflow-x:hidden;}
 img,video,canvas,svg{max-width:100%;}
 button i,a i{pointer-events:none;}
-button:has(> i.fa-solid:only-child),button:has(> i.fa-regular:only-child){display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1;vertical-align:middle;}
-td>button+button,div>button+button{margin-left:6px;}
-button>i[class*="fa-"]:first-child:not(:only-child){margin-right:5px;}
+button:has(> i.fa-solid),button:has(> i.fa-regular){display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;line-height:1.2;vertical-align:middle;}
+button.btn-icon-sq,button.btn-action-blue,button.btn-eye{gap:0;}
+td>button+button,div:not(.bottom-nav-bar)>button:not(.nav-item)+button:not(.nav-item){margin-left:6px;}
+button>i[class*="fa-"]{flex-shrink:0;line-height:1;}
+.btn-cyan,.sb-btn,.dn-btn,.kn-chip{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.2;}
 .mb-aksi{display:flex;gap:6px;align-items:center;flex-shrink:0;}
 .mb-aksi>button{margin:0!important;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
 input,select,textarea{max-width:100%;min-width:0;}
@@ -940,7 +944,8 @@ body{background:#eef4ff;background-image:radial-gradient(1100px 520px at 12% -8%
 /* ---------- NAV BAWAH ---------- */
 .bottom-nav-bar{background:rgba(255,255,255,.94);border-top:1px solid rgba(147,197,253,.5);box-shadow:0 -8px 28px -10px rgba(37,99,235,.28)}
 @supports (backdrop-filter:blur(2px)){.bottom-nav-bar{background:rgba(255,255,255,.82);backdrop-filter:saturate(1.5) blur(14px);-webkit-backdrop-filter:saturate(1.5) blur(14px)}}
-.nav-item{position:relative;overflow:hidden;color:#94a3b8;transition:color .2s,transform .15s var(--ease)}
+.nav-item{position:relative;overflow:hidden;color:#94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:18px;padding:6px 4px;min-height:64px;margin:0!important;line-height:1;transition:color .2s,transform .15s var(--ease)}
+.nav-item .nav-lbl{font-size:10px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
 .nav-item:active{transform:scale(.9)}
 .nav-item.active{color:var(--b3);background:linear-gradient(180deg,rgba(59,130,246,.14),rgba(59,130,246,0));border-top:none}
 .nav-item.active::before{content:"";position:absolute;top:0;left:50%;width:34px;height:3px;margin-left:-17px;border-radius:0 0 4px 4px;background:var(--grad);box-shadow:0 2px 10px rgba(37,99,235,.8);animation:navBar .35s var(--ease)}
@@ -973,7 +978,7 @@ body{background:#eef4ff;background-image:radial-gradient(1100px 520px at 12% -8%
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 </style>
-<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+</head>
 <body>
 
 <!-- LOGIN -->
@@ -1004,6 +1009,8 @@ body{background:#eef4ff;background-image:radial-gradient(1100px 520px at 12% -8%
 <div id="page-1" class="page-content">
   <div class="dash-bg">
     <div class="container-max">
+      <div class="dash-card shift-bar"><div class="sb-av" id="sb-av">-</div><div class="sb-main"><div class="sb-greet"><span id="sb-greet">Halo,</span> <b id="dash-nama-kasir">-</b> <span class="bdg">(<span id="dash-role-kasir">-</span>)</span></div><div class="sb-info" id="sb-info"></div></div><div class="sb-act"><span class="sb-logo" id="sb-logo">ARTOFIE</span><button class="sb-btn" id="sb-tutup" onclick="bukaModalTutupKas()"><i class="fa-solid fa-cash-register"></i> Tutup Kas</button></div></div>
+
       <div class="dash-card dash-summary">
         <div class="dash-head">
           <div class="dash-tgl-row">
@@ -1038,18 +1045,16 @@ body{background:#eef4ff;background-image:radial-gradient(1100px 520px at 12% -8%
         <div class="dash-card"><div class="card-h"><span><i class="fa-solid fa-chart-column"></i> Tren Penjualan</span><span><button class="trend-tab on" data-n="7" onclick="setTren(7)">7 hari</button> <button class="trend-tab" data-n="30" onclick="setTren(30)">30 hari</button></span></div><div id="tren-box"></div></div>
         <div class="dash-card"><div class="card-h"><span><i class="fa-solid fa-user-clock"></i> Shift per Kasir (hari ini)</span></div><div id="shift-box"></div></div>
       </div>
-      <div id="low-stock-alert" style="display:none;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:12px;margin-bottom:15px;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,0.05);" onclick="switchTab(4)">
-        <i class="fa-solid fa-triangle-exclamation" style="color:#d97706;"></i>
-        <strong style="font-size:13px; color:#92400e;">⚠ Stok Rendah:</strong>
+      <div id="low-stock-alert" style="display:none;background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:10px 14px;margin-bottom:14px;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,0.04);" onclick="switchTab(4)">
+        <i class="fa-solid fa-triangle-exclamation" style="color:#d97706;margin-right:6px;"></i>
+        <strong style="font-size:13px; color:#92400e;">Stok Rendah:</strong>
         <span id="low-stock-text" style="font-size:12px; color:#92400e;"></span>
       </div>
-
-      <div class="dash-card shift-bar"><div class="sb-av" id="sb-av">-</div><div class="sb-main"><div class="sb-greet"><span id="sb-greet">Halo,</span> <b id="dash-nama-kasir">-</b> <span class="bdg">(<span id="dash-role-kasir">-</span>)</span></div><div class="sb-info" id="sb-info"></div></div><div class="sb-act"><span class="sb-logo" id="sb-logo">ARTOFIE</span><button class="sb-btn" id="sb-tutup" onclick="bukaModalTutupKas()"><i class="fa-solid fa-cash-register"></i> Tutup Kas</button></div></div>
     </div>
   </div>
 
   <div class="container-max">
-    <div style="text-align:center;font-size:12px;color:#64748b;margin-top:15px;">
+    <div style="text-align:center;font-size:12px;color:#64748b;margin:4px 0 8px;">
       <i class="fa-solid fa-arrows-up-down-left-right"></i> Tahan & Geser ikon <i class="fa-solid fa-grip-vertical"></i> untuk mengubah urutan menu.
     </div>
     <div id="banner-kadaluarsa" onclick="bukaModalBahanBaku()" style="display:none;cursor:pointer;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12px;"></div>
@@ -1941,7 +1946,7 @@ body{background:#eef4ff;background-image:radial-gradient(1100px 520px at 12% -8%
   <div class="filter-row" style="background:#f8fafc;padding:15px;border-radius:8px;margin-bottom:15px;">
     <div style="flex:1;min-width:120px;"><label style="font-size:11px;font-weight:bold;">Dari:</label><input type="date" id="filter-tgl-start-pengeluaran" class="input-box" onchange="terapkanFilterPengeluaran()"></div>
     <div style="flex:1;min-width:120px;"><label style="font-size:11px;font-weight:bold;">Sampai:</label><input type="date" id="filter-tgl-end-pengeluaran" class="input-box" onchange="terapkanFilterPengeluaran()"></div>
-    <div style="flex:1.5;min-width:150px;"><label style="font-size:11px;font-weight:bold;">Cari:</label><input type="text" id="filter-cari-pengeluaran" class="input-box" oninput="terapkanFilterPengeluaran()"></div>
+    <div style="flex:1.5;min-width:150px;"><label style="font-size:11px;font-weight:bold;">Cari:</label><input type="text" id="filter-cari-pengeluaran" class="input-box" placeholder="Keterangan / kategori / kasir..." oninput="terapkanFilterPengeluaran()"></div>
   </div>
   <div id="box-rekap-info-pengeluaran" style="background:#e0f7fa;padding:12px 15px;margin-bottom:15px;border-radius:8px;font-size:13px;"><strong>Total:</strong> <span id="text-rekap-info-pengeluaran">0</span></div>
   <div class="table-wrapper">
@@ -2092,22 +2097,8 @@ body{background:#eef4ff;background-image:radial-gradient(1100px 520px at 12% -8%
             </div>
           </div>
 
-          <!-- Ringkasan Total -->
-          <div class="totals-section">
-            <div class="row-total">
-              <span class="lbl-subtotal">Subtotal</span>
-              <span class="lbl-subtotal" id="lbl-subtotal">Rp 0</span>
-            </div>
-            <div class="row-total" id="row-service" style="display:none;"><span class="lbl-subtotal">Service charge</span><span class="lbl-subtotal" id="lbl-service">Rp 0</span></div>
-            <div class="row-total" id="row-tip" style="display:none;"><span class="lbl-subtotal">Tip</span><span class="lbl-subtotal" id="lbl-tip">Rp 0</span></div>
-            <div class="row-total" style="margin-bottom:0;padding-top:10px;border-top:1px dashed #cbd5e1;">
-              <span class="lbl-grand" id="lbl-total-qty">TOTAL 0 QTY</span>
-              <span class="lbl-grand" id="lbl-grand-total">Rp 0</span>
-            </div>
-          </div>
-
           <!-- Split Payment -->
-          <div style="background:#f8fafc;padding:15px;border-radius:8px;margin-bottom:15px;border:1px solid #e2e8f0;">
+          <div style="background:#f8fafc;padding:12px;border-radius:8px;margin-bottom:12px;border:1px solid #e2e8f0;">
             <div style="font-size:12px;font-weight:bold;margin-bottom:10px;color:#0284c7;"><i class="fa-solid fa-money-bill-transfer"></i> Pembayaran</div>
             <div class="payment-inputs" style="margin-bottom:10px;">
               <div class="form-group"><label>Tunai (Cash)</label><input type="number" id="input-bayar-tunai" class="input-box" placeholder="0" oninput="hitungKembalian()"></div>
@@ -2130,11 +2121,25 @@ body{background:#eef4ff;background-image:radial-gradient(1100px 520px at 12% -8%
           </div>
 
           <!-- Status -->
-          <div style="margin-bottom:15px;">
+          <div style="margin-bottom:4px;">
             <div class="form-group">
               <label style="font-size:11px;font-weight:bold;color:#475569;">Status</label>
               <select id="status-bayar" class="input-box"><option value="Lunas">Lunas</option><option value="Hutang">Hutang</option></select>
             </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Total (selalu terlihat di atas tombol BAYAR) -->
+        <div class="totals-section">
+          <div class="row-total">
+            <span class="lbl-subtotal">Subtotal</span>
+            <span class="lbl-subtotal" id="lbl-subtotal">Rp 0</span>
+          </div>
+          <div class="row-total" id="row-service" style="display:none;"><span class="lbl-subtotal">Service charge</span><span class="lbl-subtotal" id="lbl-service">Rp 0</span></div>
+          <div class="row-total" id="row-tip" style="display:none;"><span class="lbl-subtotal">Tip</span><span class="lbl-subtotal" id="lbl-tip">Rp 0</span></div>
+          <div class="row-total" style="margin-bottom:0;padding-top:6px;border-top:1px dashed #cbd5e1;">
+            <span class="lbl-grand" id="lbl-total-qty">TOTAL 0 QTY</span>
+            <span class="lbl-grand" id="lbl-grand-total">Rp 0</span>
           </div>
         </div>
 
@@ -2204,11 +2209,11 @@ body{background:#eef4ff;background-image:radial-gradient(1100px 520px at 12% -8%
 
 <!-- BOTTOM NAV -->
 <div class="bottom-nav-bar" id="bottom-bar" style="display:none;">
-<button class="nav-item active" title="Beranda" aria-label="Beranda" onclick="switchTab(1)"><i class="fa-solid fa-house"></i></button>
-<button class="nav-item" title="Histori Penjualan" aria-label="Histori Penjualan" onclick="switchTab(2)"><i class="fa-regular fa-calendar-days"></i></button>
-<button class="nav-item" title="Kasir / Pembayaran" aria-label="Kasir / Pembayaran" onclick="switchTab(3)"><i class="fa-solid fa-cart-shopping"></i></button>
-<button class="nav-item" title="Katalog Penjualan" aria-label="Katalog Penjualan" onclick="switchTab(4)"><i class="fa-solid fa-shop"></i></button>
-<button class="nav-item" title="Histori Pengeluaran" aria-label="Histori Pengeluaran" onclick="switchTab(5)"><i class="fa-solid fa-file-invoice"></i></button>
+<button class="nav-item active" title="Beranda" aria-label="Beranda" onclick="switchTab(1)"><i class="fa-solid fa-house"></i><span class="nav-lbl">Beranda</span></button>
+<button class="nav-item" title="Histori Penjualan" aria-label="Histori Penjualan" onclick="switchTab(2)"><i class="fa-regular fa-calendar-days"></i><span class="nav-lbl">Histori</span></button>
+<button class="nav-item" title="Kasir / Pembayaran" aria-label="Kasir / Pembayaran" onclick="switchTab(3)"><i class="fa-solid fa-cart-shopping"></i><span class="nav-lbl">Kasir</span></button>
+<button class="nav-item" title="Katalog Penjualan" aria-label="Katalog Penjualan" onclick="switchTab(4)"><i class="fa-solid fa-shop"></i><span class="nav-lbl">Katalog</span></button>
+<button class="nav-item" title="Histori Pengeluaran" aria-label="Histori Pengeluaran" onclick="switchTab(5)"><i class="fa-solid fa-file-invoice"></i><span class="nav-lbl">Biaya</span></button>
 </div>
 
 <script>if(!window.__MODE_PESAN){
@@ -2745,6 +2750,8 @@ var updateDashboard=window.updateDashboard=function updateDashboard(){
 var renderLowStockAlert=window.renderLowStockAlert=function renderLowStockAlert(){
   const box=document.getElementById('low-stock-alert'),txt=document.getElementById('low-stock-text');
   if(!box||!txt)return;
+  const insightBox=document.getElementById('dash-insight');
+  if(insightBox&&insightBox.children.length>0){box.style.display='none';return;}
   if(!masterMenu||masterMenu.length===0){box.style.display='none';return;}
   const low=masterMenu.filter(m=>{const s=parseFloat(m.Stok)||0;const min=stokMinKlien(m.Stok_Minimum);return s<=min;});
   if(low.length===0){box.style.display='none';return;}
@@ -4647,22 +4654,35 @@ var renderBertahap=window.renderBertahap=function renderBertahap(scrollEl,target
   let guard=0;
   while(idx<items.length&&scrollEl.clientHeight>0&&scrollEl.scrollHeight<=scrollEl.clientHeight+500&&guard++<30)next();
 }
+var _temaProduk=function(m){
+  const t=String(m.Tipe_Produk||m.Kategori||'').toLowerCase();
+  if(t.includes('minum')||t.includes('kopi')||t.includes('teh'))return{ic:'fa-mug-hot',bg:'linear-gradient(135deg,#eff6ff,#dbeafe)',fg:'#3b82f6'};
+  if(t.includes('makan')||t.includes('roti')||t.includes('kue')||t.includes('snack'))return{ic:'fa-utensils',bg:'linear-gradient(135deg,#fffbeb,#fef3c7)',fg:'#d97706'};
+  if(t.includes('retail')||t.includes('merch')||t.includes('barang'))return{ic:'fa-bag-shopping',bg:'linear-gradient(135deg,#ecfdf5,#d1fae5)',fg:'#059669'};
+  if(t.includes('fashion')||t.includes('baju')||t.includes('pakaian'))return{ic:'fa-shirt',bg:'linear-gradient(135deg,#fdf2f8,#fce7f3)',fg:'#db2777'};
+  if(t.includes('jasa')||t.includes('layanan'))return{ic:'fa-wand-magic-sparkles',bg:'linear-gradient(135deg,#f5f3ff,#ede9fe)',fg:'#7c3aed'};
+  return{ic:'fa-box-open',bg:'linear-gradient(135deg,#f8fafc,#e2e8f0)',fg:'#64748b'};
+};
+var _labelKatTipe=function(m){
+  const k=String(m.Kategori||'Umum').trim(),t=String(m.Tipe_Produk||'Lainnya').trim();
+  return k.toLowerCase()===t.toLowerCase()?k:`${k} · ${t}`;
+};
 var htmlGambar=window.htmlGambar=function htmlGambar(m,kelas,ukuranIkon){
+  const tm=_temaProduk(m);
   const img=m.Gambar_URL?`<img class="img-fill" src="${escH(m.Gambar_URL)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:'';
-  return `<div class="${kelas}"><i class="fa-solid fa-image" style="font-size:${ukuranIkon}px;"></i>${img}</div>`;
+  return `<div class="${kelas}" style="background:${tm.bg};color:${tm.fg};"><i class="fa-solid ${tm.ic}" style="font-size:${ukuranIkon}px;opacity:.85;"></i>${img}</div>`;
 }
 var kartuGridHtml=window.kartuGridHtml=function kartuGridHtml(m){
-  const tipe=m.Tipe_Produk||"Lainnya";
   const st=parseFloat(m.Stok)||0,mn=stokMinKlien(m.Stok_Minimum);
   const sc=st<=mn?'#dc2626':'#64748b';
   const varInfo=(m.Ukuran||m.Warna)?`<div style="font-size:10px;color:#64748b;">${escH([m.Ukuran,m.Warna].filter(Boolean).join(' · '))}</div>`:'';
-  return `<div class="card-katalog-grid${st<=0?' is-habis':''}" data-id="${escH(m.ID_Menu)}">${htmlGambar(m,'img-produk-grid',32)}<span class="badge-kategori">${escH(m.Kategori||"Umum")} · ${escH(tipe)}</span><span class="qty-badge"></span><div class="nama-produk">${escH(m.Nama_Menu)}</div>${varInfo}<div class="info-stok stok-live" style="color:${sc};">Stok: ${escH(m.Stok||0)} ${escH(m.Satuan||'pcs')}</div><div class="harga-label">Rp ${formatRupiah(m.Harga)}</div></div>`;
+  return `<div class="card-katalog-grid${st<=0?' is-habis':''}" data-id="${escH(m.ID_Menu)}">${htmlGambar(m,'img-produk-grid',30)}<span class="badge-kategori">${escH(_labelKatTipe(m))}</span><span class="qty-badge"></span><div class="nama-produk">${escH(m.Nama_Menu)}</div>${varInfo}<div class="info-stok stok-live" style="color:${sc};">Stok: ${escH(m.Stok||0)} ${escH(m.Satuan||'pcs')}</div><div class="harga-label">Rp ${formatRupiah(m.Harga)}</div></div>`;
 }
 var kartuListHtml=window.kartuListHtml=function kartuListHtml(m){
   const st=parseFloat(m.Stok)||0,mn=stokMinKlien(m.Stok_Minimum);
   const sc=st<=mn?'#dc2626':'#64748b';
   const varTxt=(m.Ukuran||m.Warna)?'· '+escH([m.Ukuran,m.Warna].filter(Boolean).join(' / ')):'';
-  return `<div class="card-katalog-list${st<=0?' is-habis':''}" data-id="${escH(m.ID_Menu)}">${htmlGambar(m,'img-list',24)}<div class="info-list"><div class="title-list">${escH(m.Nama_Menu)}</div><div class="meta-list">${escH(m.Kategori||"Umum")} · ${escH(m.Tipe_Produk||"Lainnya")} ${varTxt}</div><div class="meta-list stok-live" style="color:${sc};">Stok: ${escH(m.Stok||0)} ${escH(m.Satuan||'pcs')}</div></div><div class="price-list">Rp ${formatRupiah(m.Harga)}</div></div>`;
+  return `<div class="card-katalog-list${st<=0?' is-habis':''}" data-id="${escH(m.ID_Menu)}">${htmlGambar(m,'img-list',22)}<div class="info-list"><div class="title-list">${escH(m.Nama_Menu)}</div><div class="meta-list">${escH(_labelKatTipe(m))} ${varTxt}</div><div class="meta-list stok-live" style="color:${sc};">Stok: ${escH(m.Stok||0)} ${escH(m.Satuan||'pcs')}</div></div><div class="price-list">Rp ${formatRupiah(m.Harga)}</div></div>`;
 }
 // Tanda jumlah di kartu produk sesuai isi keranjang
 // Stok yang tampil = stok di data dikurangi jumlah yang sedang ada di keranjang
@@ -6035,11 +6055,12 @@ var renderInsight=window.renderInsight=function renderInsight(){
   detailTransaksiMaster.forEach(d=>{if(ok.has(String(d.ID_Transaksi))&&(parseFloat(d.Harga_Satuan)||0)>0)qty[d.Nama_Menu]=(qty[d.Nama_Menu]||0)+(parseFloat(d.Jumlah)||0);});
   const top=Object.entries(qty).sort((a,b)=>b[1]-a[1]).slice(0,3);
   const low=(masterMenu||[]).filter(m=>String(m.Status_Aktif||"Aktif").toLowerCase()==="aktif"&&(parseFloat(m.Stok)||0)<=(parseFloat(m.Stok_Minimum)||0));
-  const row=(ic,bg,fg,txt)=>'<div style="display:flex;gap:8px;align-items:flex-start;background:'+bg+';color:'+fg+';border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:6px;"><i class="fa-solid '+ic+'" style="margin-top:2px;"></i><div style="min-width:0;">'+txt+'</div></div>';
+  const row=(ic,bg,fg,txt,extra='')=>'<div '+extra+' style="display:flex;gap:8px;align-items:flex-start;background:'+bg+';color:'+fg+';border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:6px;'+(extra?'cursor:pointer;':'')+'"><i class="fa-solid '+ic+'" style="margin-top:2px;"></i><div style="min-width:0;">'+txt+'</div></div>';
   let h='';
   h+=row('fa-fire','#fff7ed','#9a3412','<b>Terlaris hari ini:</b> '+(top.length?top.map(x=>escH(x[0])+' ('+x[1]+')').join(', '):'belum ada penjualan'));
-  h+=low.length?row('fa-triangle-exclamation','#fef2f2','#b91c1c','<b>Stok menipis ('+low.length+'):</b> '+low.slice(0,4).map(m=>escH(m.Nama_Menu)+' ('+(parseFloat(m.Stok)||0)+')').join(', ')+(low.length>4?', dll.':'')):row('fa-circle-check','#ecfdf5','#047857','Semua stok produk aman.');
+  h+=low.length?row('fa-triangle-exclamation','#fef2f2','#b91c1c','<b>Stok menipis ('+low.length+'):</b> '+low.slice(0,4).map(m=>escH(m.Nama_Menu)+' ('+(parseFloat(m.Stok)||0)+')').join(', ')+(low.length>4?', dll.':'' ),'onclick="switchTab(4)"'):row('fa-circle-check','#ecfdf5','#047857','Semua stok produk aman.');
   box.innerHTML=h;
+  const oldLow=document.getElementById('low-stock-alert');if(oldLow)oldLow.style.display='none';
 };
 (function(){const u0=window.updateDashboard;window.updateDashboard=function(){u0.apply(this,arguments);try{renderInsight();}catch(e){}};})();
 
