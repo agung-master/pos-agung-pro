@@ -2612,7 +2612,7 @@ var logoutSetelahTutupKas=false;
 var sudahTutupKasHariIni=window.sudahTutupKasHariIni=function sudahTutupKasHariIni(){return localStorage.getItem('pos_tutup_kas')===getLocalDateString();}
 // Hapus data sesi, tetapi pertahankan pengaturan tampilan (urutan menu dashboard) agar tidak hilang saat logout
 var bersihkanSesi=window.bersihkanSesi=function bersihkanSesi(){
-  const simpan=['pos_menu_order','pos_device_id','pos_logout_tertunda','pos_kelola_pref','pos_cabang_cache','pos_kds_stasiun','pos_qr_base','pos_nama_login','pos_lp_sembunyi','pos_lp_izin','ao_q','ao_q_gagal'],cad={};
+  const simpan=['pos_menu_order','pos_device_id','pos_logout_tertunda','pos_kelola_pref','pos_cabang_cache','pos_kds_stasiun','pos_qr_base','pos_nama_login','pos_lp_sembunyi','pos_lp_izin','pos_lp_ss','ao_q','ao_q_gagal'],cad={};
   simpan.forEach(function(k){const v=localStorage.getItem(k);if(v!==null)cad[k]=v;});
   Object.keys(localStorage).forEach(function(k){if(/^pos_(fav|recent)_/.test(k)){const v=localStorage.getItem(k);if(v!==null)cad[k]=v;}});
   localStorage.clear();
@@ -8895,13 +8895,54 @@ t.appendChild(s);s.addEventListener('animationend',function(){s.remove();});},{p
   };
   // ---- jendela atur menu yang tampil ----
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  // ---- screen saver / iklan video (pengaturan di localStorage, video di IndexedDB; dibaca langsung oleh layar pelanggan) ----
+  var SS_MAKS_BYTE=300*1024*1024,SS_MAKS_VIDEO=10,ssSeq=0;
+  function adminLP(){var r='';try{r=(typeof roleUserAktif!=='undefined'&&roleUserAktif)||localStorage.getItem('pos_role')||'';}catch(e){}return String(r).trim().toLowerCase()==='admin';}
+  function ssCfg(){try{var o=JSON.parse(ls('pos_lp_ss','{}'))||{},d=parseInt(o.detik,10);return{on:o.on===true,detik:(d>=5&&d<=86400)?d:60,suara:o.suara===true,rev:parseInt(o.rev,10)||0};}catch(e){return{on:false,detik:60,suara:false,rev:0};}}
+  function ssSimpan(c){try{localStorage.setItem('pos_lp_ss',JSON.stringify(c));}catch(e){}kirim({t:'ss'});}
+  function ssDB(){return new Promise(function(ok,gagal){
+    if(!window.indexedDB){gagal(new Error('Browser tidak mendukung penyimpanan video'));return;}
+    var r=indexedDB.open('pos_lp_ss',1);
+    r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'id'});if(!d.objectStoreNames.contains('blob'))d.createObjectStore('blob');};
+    r.onsuccess=function(){ok(r.result);};r.onerror=function(){gagal(r.error||new Error('Gagal membuka penyimpanan'));};r.onblocked=function(){gagal(new Error('Penyimpanan terblokir, tutup tab lain'));};
+  });}
+  function ssDaftar(){return ssDB().then(function(d){return new Promise(function(ok,g){
+    var q=d.transaction('meta').objectStore('meta').getAll();
+    q.onsuccess=function(){d.close();ok((q.result||[]).sort(function(a,b){return(a.ts-b.ts)||(a.id<b.id?-1:1);}));};q.onerror=function(){d.close();g(q.error);};
+  });});}
+  function ssTambah(f){var id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    return ssDB().then(function(d){return new Promise(function(ok,g){
+      var tx=d.transaction(['meta','blob'],'readwrite'),sel=false;
+      tx.objectStore('blob').put(f,id);tx.objectStore('meta').put({id:id,nama:f.name,ukuran:f.size,tipe:f.type,ts:Date.now()+(ssSeq++)});
+      tx.oncomplete=function(){d.close();ok(id);};
+      tx.onerror=tx.onabort=function(){if(sel)return;sel=true;d.close();var er=tx.error;g(new Error(er&&er.name==='QuotaExceededError'?'Penyimpanan browser penuh':'Gagal menyimpan video'));};
+    });});}
+  function ssHapus(id){return ssDB().then(function(d){return new Promise(function(ok,g){
+    var tx=d.transaction(['meta','blob'],'readwrite');tx.objectStore('meta').delete(id);tx.objectStore('blob').delete(id);
+    tx.oncomplete=function(){d.close();ok();};tx.onerror=tx.onabort=function(){d.close();g(tx.error||new Error('Gagal menghapus'));};
+  });});}
+  function ssUji(f){return new Promise(function(ok,g){ // pastikan browser sanggup memutar file ini
+    var v=document.createElement('video'),u=URL.createObjectURL(f),sudah=false,t=setTimeout(function(){fin(new Error('Video tidak bisa dibaca (waktu habis)'));},15000);
+    function fin(e){if(sudah)return;sudah=true;clearTimeout(t);v.removeAttribute('src');try{v.load();}catch(x){}URL.revokeObjectURL(u);e?g(e):ok();}
+    v.preload='metadata';v.muted=true;v.onloadedmetadata=function(){fin(v.videoWidth>0?null:new Error('Bukan video yang valid'));};
+    v.onerror=function(){fin(new Error('Format tidak didukung browser (gunakan MP4 H.264)'));};v.src=u;
+  });}
+  function ssMB(b){return(b/1048576).toFixed(b>=10485760?0:1)+' MB';}
   window.aturMenuLayarPelanggan=function(){
     var ov=document.getElementById('lp-atur');if(ov)ov.remove();
     ov=document.createElement('div');ov.id='lp-atur';
     ov.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px';
-    ov.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:14px;width:min(560px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,Arial,sans-serif">'
+    ov.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:14px;width:min(560px,100%);max-height:92vh;display:flex;flex-direction:column;overflow-y:auto;font-family:system-ui,Arial,sans-serif">'
      +'<div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;font-weight:800;font-size:16px">Atur Layar Pelanggan</div>'
      +'<div style="padding:12px 18px;border-bottom:1px solid #e2e8f0"><label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" id="lp-izin"> Izinkan pelanggan memilih menu sendiri (pesanan masuk ke keranjang kasir)</label></div>'
+     +(adminLP()?'<div id="lp-ss" style="padding:12px 18px;border-bottom:1px solid #e2e8f0;display:flex;flex-direction:column;gap:9px;flex:none">'
+       +'<div style="font-weight:800;font-size:14px">Screen Saver / Iklan Video</div>'
+       +'<label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" id="lp-ss-on"> Aktifkan screen saver saat layar pelanggan tidak ada aktivitas</label>'
+       +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px">Muncul setelah tidak aktif selama <input type="number" id="lp-ss-n" min="1" step="1" style="width:80px;padding:7px;border:1px solid #cbd5e1;border-radius:8px"><select id="lp-ss-u" style="padding:7px;border:1px solid #cbd5e1;border-radius:8px"><option value="1">detik</option><option value="60">menit</option></select><span style="color:#64748b;font-size:12px">(minimal 5 detik)</span></div>'
+       +'<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="lp-ss-snd"> Putar dengan suara</label>'
+       +'<div id="lp-ss-v" style="border:1px solid #e2e8f0;border-radius:8px;max-height:150px;overflow-y:auto"></div>'
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button id="lp-ss-add" type="button" style="padding:7px 12px;border:0;background:#2563eb;color:#fff;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">+ Unggah video</button><input type="file" id="lp-ss-file" accept="video/*" multiple style="display:none"><button id="lp-ss-test" type="button" style="padding:7px 12px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;font-size:12px;cursor:pointer">Uji coba di layar pelanggan</button><span id="lp-ss-msg" style="font-size:12px;color:#64748b"></span></div>'
+       +'<div style="font-size:11px;color:#64748b;line-height:1.5">Video disimpan di browser perangkat kasir ini (format MP4/H.264 disarankan, maks 300 MB per video, maks 10 video; diputar berurutan dan berulang). Timer berhenti saat ada item di keranjang dan dihitung ulang dari nol setelah pesanan selesai. Suara hanya keluar jika layar pelanggan pernah disentuh; jika tidak, video diputar tanpa suara.</div></div>':'')
      +'<div style="padding:10px 18px;display:flex;gap:8px;flex-wrap:wrap"><input id="lp-cari" placeholder="Cari menu…" style="flex:1;min-width:140px;padding:8px;border:1px solid #cbd5e1;border-radius:8px"><select id="lp-kat" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></select></div>'
      +'<div style="padding:0 18px 8px;display:flex;gap:8px;flex-wrap:wrap"><button id="lp-semua" style="padding:6px 10px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;font-size:12px;cursor:pointer">Tampilkan semua yang terlihat</button><button id="lp-none" style="padding:6px 10px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;font-size:12px;cursor:pointer">Sembunyikan semua yang terlihat</button><span id="lp-ket" style="margin-left:auto;font-size:12px;color:#64748b;align-self:center"></span></div>'
      +'<div id="lp-list" style="overflow-y:auto;padding:0 18px 10px;flex:1;min-height:160px"></div>'
@@ -8926,6 +8967,55 @@ t.appendChild(s);s.addEventListener('animationend',function(){s.remove();});},{p
     $('lp-none').onclick=function(){terlihat().forEach(function(m){sb.add(String(m.ID_Menu));});terapkan();gambar();};
     $('lp-tutup').onclick=function(){ov.remove();};
     ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+    if(adminLP()&&$('lp-ss')){
+      var cfg=ssCfg(),pesan=function(t,err){var m=$('lp-ss-msg');if(m){m.textContent=t||'';m.style.color=err?'#dc2626':'#64748b';}};
+      $('lp-ss-on').checked=cfg.on;$('lp-ss-snd').checked=cfg.suara;
+      if(cfg.detik%60===0&&cfg.detik>=60){$('lp-ss-n').value=cfg.detik/60;$('lp-ss-u').value='60';}else{$('lp-ss-n').value=cfg.detik;$('lp-ss-u').value='1';}
+      var simpanCfg=function(naik){
+        var n=parseFloat($('lp-ss-n').value),u=parseInt($('lp-ss-u').value,10)||1,dt=Math.round((isNaN(n)?60:n)*u);
+        if(dt<5)dt=5;if(dt>86400)dt=86400;
+        if(dt%60===0&&dt>=60){$('lp-ss-n').value=dt/60;$('lp-ss-u').value='60';}else{$('lp-ss-n').value=dt;$('lp-ss-u').value='1';}
+        var c=ssCfg();c.on=$('lp-ss-on').checked;c.suara=$('lp-ss-snd').checked;c.detik=dt;if(naik)c.rev=(c.rev||0)+1;ssSimpan(c);
+      };
+      $('lp-ss-on').onchange=function(){simpanCfg(false);};$('lp-ss-snd').onchange=function(){simpanCfg(false);};
+      $('lp-ss-n').onchange=function(){simpanCfg(false);};$('lp-ss-u').onchange=function(){simpanCfg(false);};
+      var gambarVideo=function(){
+        ssDaftar().then(function(ls2){
+          if(!document.getElementById('lp-ss-v'))return;
+          $('lp-ss-v').innerHTML=ls2.length?ls2.map(function(v,i){return'<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #f1f5f9;font-size:12px"><span style="flex:1;word-break:break-all">'+(i+1)+'. '+esc(v.nama||'video')+' <small style="color:#64748b">('+ssMB(v.ukuran||0)+')</small></span><button type="button" data-hv="'+esc(v.id)+'" style="padding:4px 9px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:6px;font-size:11px;cursor:pointer">Hapus</button></div>';}).join(''):'<div style="padding:12px;color:#94a3b8;font-size:12px;text-align:center">Belum ada video. Tanpa video, screen saver menampilkan nama toko &amp; jam.</div>';
+          $('lp-ss-add').disabled=ls2.length>=SS_MAKS_VIDEO;
+        }).catch(function(e){if($('lp-ss-v'))$('lp-ss-v').innerHTML='<div style="padding:12px;color:#dc2626;font-size:12px">'+esc(e&&e.message||'Gagal membaca daftar video')+'</div>';});
+      };
+      $('lp-ss-v').onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-hv]');if(!b)return;
+        if(!confirm('Hapus video ini dari screen saver?'))return;
+        b.disabled=true;ssHapus(b.dataset.hv).then(function(){simpanCfg(true);pesan('Video dihapus');gambarVideo();}).catch(function(er){pesan(er.message,true);gambarVideo();});};
+      $('lp-ss-add').onclick=function(){$('lp-ss-file').click();};
+      $('lp-ss-file').onchange=function(){
+        var fs=Array.prototype.slice.call(this.files||[]);this.value='';if(!fs.length)return;
+        var tombol=$('lp-ss-add');tombol.disabled=true;var ok=0,gagal=[];
+        ssDaftar().then(function(ada){
+          var sisa=SS_MAKS_VIDEO-ada.length,p=Promise.resolve();
+          fs.forEach(function(f){p=p.then(function(){
+            if(sisa<=0){gagal.push(f.name+': batas '+SS_MAKS_VIDEO+' video');return;}
+            if(!(/^video\//i.test(f.type)||/\.(mp4|webm|ogv|m4v|mov)$/i.test(f.name))){gagal.push(f.name+': bukan file video');return;}
+            if(f.size>SS_MAKS_BYTE){gagal.push(f.name+': lebih dari 300 MB');return;}
+            pesan('Memproses '+f.name+'…');
+            return ssUji(f).then(function(){return ssTambah(f);}).then(function(){ok++;sisa--;}).catch(function(e){gagal.push(f.name+': '+(e&&e.message||'gagal'));});
+          });});
+          return p;
+        }).catch(function(e){gagal.push(e&&e.message||'Gagal');}).then(function(){
+          if(ok)simpanCfg(true);
+          pesan((ok?ok+' video ditambahkan. ':'')+(gagal.length?'Gagal: '+gagal.join('; '):''),gagal.length>0);
+          if(document.getElementById('lp-ss-v'))gambarVideo();
+          try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+        });
+      };
+      $('lp-ss-test').onclick=function(){
+        if(!win||win.closed){pesan('Buka Layar Pelanggan terlebih dulu',true);return;}
+        simpanCfg(false);kirim({t:'ssuji'});pesan('Uji coba dikirim ke layar pelanggan (sentuh layar tsb untuk menutup)');
+      };
+      gambarVideo();
+    }
     gambar();
   };
   window.addEventListener('beforeunload',function(){try{if(win&&!win.closed)win.close();}catch(e){}});
