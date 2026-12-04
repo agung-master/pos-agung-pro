@@ -6,7 +6,7 @@
 // ==================================================================================
 // >>>>>>>>>>  TEMPEL DISINI URL CODE.GS (WEB APP, berakhiran /exec) DI BAWAH INI  <<<<<<<<<<
 // ==================================================================================
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzaJ3cfysafnOEv40g95wEycpdWcJR5-BxsgoEITuX7Xty-V4Sng0SSPl0AsI6RZDko/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyEVVaTyzoWQIJjclgG0EFMsqpfp7aCErZXjo6dUvjiEWoD8bAisc68zg6qpFop8Kbe/exec";
 // >>>>>>>>>>  SELESAI. Ini SATU-SATUNYA tempat URL diisi (dipakai kasir dan halaman pesan pelanggan)  <<<<<<<<<<
 
 // MODE PELANGGAN (Pesan di Meja): dibuka dari QR meja, yaitu alamat aplikasi ini + ?c=..&m=..&k=..
@@ -1207,7 +1207,7 @@ body{background:#eef4ff;background-image:radial-gradient(1100px 520px at 12% -8%
 <div><label style="font-size:12px;font-weight:bold;">Satuan</label><select id="admin-menu-satuan-pilih" class="input-box" onchange="satuanPilihBerubah()"></select><input type="text" id="admin-menu-satuan-baru" class="input-box" placeholder="Ketik satuan baru, mis. karung" maxlength="20" autocomplete="off" style="display:none;margin-top:6px;" oninput="satuanBaruDiketik()"><input type="hidden" id="admin-menu-satuan" value="pcs"></div>
 <div><label style="font-size:12px;font-weight:bold;">Lokasi Rak</label><input type="text" id="admin-menu-lokasi" class="input-box" placeholder="Rak A-1"></div>
 </div>
-<div style="margin-bottom:10px;"><label style="font-size:12px;font-weight:bold;">Gambar URL</label><input type="text" id="admin-menu-gambar" class="input-box" placeholder="https://..."></div>
+<div style="margin-bottom:10px;"><label style="font-size:12px;font-weight:bold;">Foto Produk</label><input type="text" id="admin-menu-gambar" class="input-box" placeholder="Unggah / ambil foto di bawah, atau tempel URL https://..."></div>
 <div style="margin-bottom:15px;"><label style="font-size:12px;font-weight:bold;">Status</label><select id="admin-menu-status" class="input-box"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select></div>
 <div style="display:flex;gap:10px;">
 <button style="flex:1;padding:12px;background:#e2e8f0;border:none;border-radius:8px;font-weight:bold;cursor:pointer;color:#475569;" onclick="tutupModalTambahMenu()">Batal</button>
@@ -6231,7 +6231,7 @@ window.cetakStrukLogo=function(){
   window._cetakHtml(html,'_blank','width=380,height=640');
 };
 const fs=$('setting-footer-struk');
-if(fs)fs.parentElement.insertAdjacentHTML('beforebegin','<div style="margin-bottom:10px;"><label style="font-size:12px;font-weight:bold;">URL Logo Struk (https://...png)</label><input type="text" id="setting-logo-url" class="input-box" placeholder="https://contoh.com/logo.png"></div>');
+if(fs)fs.parentElement.insertAdjacentHTML('beforebegin','<div style="margin-bottom:10px;"><label style="font-size:12px;font-weight:bold;">Logo Toko</label><input type="text" id="setting-logo-url" class="input-box" placeholder="Unggah logo di bawah, atau tempel URL https://..."></div>');
 const bp0=window.bukaModalPengaturan;window.bukaModalPengaturan=function(){bp0.apply(this,arguments);if($('setting-logo-url'))$('setting-logo-url').value=pengaturanToko.logo_url||'';};
 window.simpanPengaturanServer=async function(){
   const g=i=>$(i).value.trim(),s={nama_toko:g('setting-nama-toko'),nama_login:g('setting-nama-login'),slogan:g('setting-slogan'),alamat:g('setting-alamat'),telepon:g('setting-telepon'),ppn:$('setting-ppn').value||'0',poin_per_nominal:$('setting-poin-nominal').value||'10000',nilai_poin:$('setting-nilai-poin').value||'100',footer_struk:g('setting-footer-struk'),info_promo:g('setting-info-promo'),logo_url:g('setting-logo-url'),service_charge:$('setting-service').value||'0',mode_fnb:$('setting-mode-fnb').value,kadaluarsa_hari:$('setting-kadaluarsa').value||'7'};
@@ -8929,6 +8929,91 @@ t.appendChild(s);s.addEventListener('animationend',function(){s.remove();});},{p
     gambar();
   };
   window.addEventListener('beforeunload',function(){try{if(win&&!win.closed)win.close();}catch(e){}});
+})();
+</script>
+<script>
+/* ===== UNGGAH FOTO: dari file, kamera HP, atau kamera laptop (tanpa URL) ===== */
+(function(){
+  if(window.__UPF)return;window.__UPF=1;
+  var CFG=[{id:'admin-menu-gambar',aksi:'uploadGambarMenu',maks:800,logo:false},{id:'setting-logo-url',aksi:'uploadLogo',maks:500,logo:true}];
+  function hp(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));}
+  function muat(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),i=new Image();i.onload=function(){URL.revokeObjectURL(u);res(i);};i.onerror=function(){URL.revokeObjectURL(u);rej(new Error('File bukan gambar yang valid'));};i.src=u;});}
+  function kompres(el,w0,h0,maks,png){
+    var r=Math.min(1,maks/Math.max(w0,h0)),w=Math.max(1,Math.round(w0*r)),h=Math.max(1,Math.round(h0*r)),c=document.createElement('canvas');c.width=w;c.height=h;
+    var x=c.getContext('2d');if(!png){x.fillStyle='#fff';x.fillRect(0,0,w,h);}x.drawImage(el,0,0,w,h);
+    var d=c.toDataURL(png?'image/png':'image/jpeg',0.82);
+    if(png&&d.length>900000){x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,w,h);d=c.toDataURL('image/jpeg',0.82);}
+    return{mime:d.substring(5,d.indexOf(';')),data:d.split(',')[1],url:d};
+  }
+  async function unggah(hasil,aksi){
+    var r=await fetchJSON(APPS_SCRIPT_URL,{method:'POST',body:JSON.stringify({action:aksi,mime:hasil.mime,data:hasil.data,actor:(typeof userKasirAktif!=='undefined'?userKasirAktif:'')})});
+    if(!r||r.status!=='success')throw new Error((r&&r.message)||'Gagal mengunggah gambar');
+    return r.url;
+  }
+  async function proses(w,cfg,el,w0,h0,isPng){
+    var st=w.querySelector('.upf-st'),btns=w.querySelectorAll('button');
+    btns.forEach(function(b){b.disabled=true;});st.style.color='#64748b';st.textContent='Mengunggah…';
+    try{
+      var hasil=kompres(el,w0,h0,cfg.maks,cfg.logo&&isPng);
+      var url=await unggah(hasil,cfg.aksi);
+      var inp=document.getElementById(cfg.id);inp.value=url;inp.dispatchEvent(new Event('input',{bubbles:true}));
+      w._url=url;w._data=hasil.url;sinkron(w,cfg);
+      st.style.color='#16a34a';st.textContent='✓ Terunggah ('+Math.round(hasil.data.length*0.75/1024)+' KB)';
+    }catch(e){st.style.color='#dc2626';st.textContent='✗ '+(e&&e.message?e.message:e);}
+    finally{btns.forEach(function(b){b.disabled=false;});}
+  }
+  async function dariFile(w,cfg,file){
+    if(!file)return;
+    if(!/^image\//.test(file.type)&&!/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(file.name)){w.querySelector('.upf-st').textContent='✗ Pilih file gambar';return;}
+    try{var img=await muat(file);await proses(w,cfg,img,img.naturalWidth,img.naturalHeight,/png/i.test(file.type));}
+    catch(e){var s=w.querySelector('.upf-st');s.style.color='#dc2626';s.textContent='✗ '+e.message;}
+  }
+  function kameraLaptop(w,cfg,cadangan){
+    if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){cadangan();return;}
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false}).then(function(stream){
+      var ov=document.createElement('div');
+      ov.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.8);z-index:100000;display:flex;align-items:center;justify-content:center;padding:12px';
+      ov.innerHTML='<div style="background:#fff;border-radius:14px;padding:14px;width:min(640px,100%);display:flex;flex-direction:column;gap:10px"><video autoplay playsinline muted style="width:100%;border-radius:10px;background:#000;max-height:60vh"></video><div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="k-batal" style="padding:9px 16px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;cursor:pointer">Batal</button><button type="button" class="k-ambil" style="padding:9px 18px;border:0;background:#2563eb;color:#fff;border-radius:8px;font-weight:700;cursor:pointer">📷 Ambil Foto</button></div></div>';
+      document.body.appendChild(ov);
+      var v=ov.querySelector('video');v.srcObject=stream;
+      function tutup(){stream.getTracks().forEach(function(t){t.stop();});ov.remove();}
+      ov.querySelector('.k-batal').onclick=tutup;
+      ov.querySelector('.k-ambil').onclick=function(){
+        if(!v.videoWidth){return;}
+        var el=v,w0=v.videoWidth,h0=v.videoHeight,c=document.createElement('canvas');c.width=w0;c.height=h0;c.getContext('2d').drawImage(v,0,0);
+        tutup();proses(w,cfg,c,w0,h0,false);
+      };
+    }).catch(function(){cadangan();});
+  }
+  function sinkron(w,cfg){
+    var inp=document.getElementById(cfg.id),im=w.querySelector('.upf-prev'),v=(inp&&inp.value||'').trim();
+    if(v===w._lihat)return;w._lihat=v;
+    if(!v){im.style.display='none';im.removeAttribute('src');return;}
+    im.style.display='block';im.src=(v===w._url&&w._data)?w._data:v;
+  }
+  function pasang(cfg){
+    var inp=document.getElementById(cfg.id);if(!inp||inp.dataset.upf)return;inp.dataset.upf='1';
+    var w=document.createElement('div');w.className='upf';
+    w.style.cssText='margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+    var bs='padding:8px 12px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer';
+    w.innerHTML='<img class="upf-prev" alt="" style="display:none;width:64px;height:64px;object-fit:'+(cfg.logo?'contain':'cover')+';border-radius:10px;border:1px solid #e2e8f0;background:#f8fafc">'
+      +'<button type="button" class="upf-file" style="'+bs+'">📁 Pilih File</button>'
+      +'<button type="button" class="upf-cam" style="'+bs+'">📷 Kamera</button>'
+      +'<button type="button" class="upf-del" style="'+bs+';color:#dc2626">✕ Hapus</button>'
+      +'<span class="upf-st" style="font-size:11px;color:#64748b"></span>'
+      +'<input type="file" class="upf-i1" accept="image/*" style="display:none"><input type="file" class="upf-i2" accept="image/*" capture="environment" style="display:none">';
+    inp.insertAdjacentElement('afterend',w);
+    var i1=w.querySelector('.upf-i1'),i2=w.querySelector('.upf-i2');
+    w.querySelector('.upf-file').onclick=function(){i1.value='';i1.click();};
+    w.querySelector('.upf-cam').onclick=function(){if(hp()){i2.value='';i2.click();}else kameraLaptop(w,cfg,function(){i2.value='';i2.click();});};
+    w.querySelector('.upf-del').onclick=function(){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));w._url='';w.querySelector('.upf-st').textContent='';sinkron(w,cfg);};
+    i1.onchange=function(){dariFile(w,cfg,i1.files[0]);};
+    i2.onchange=function(){dariFile(w,cfg,i2.files[0]);};
+    inp.addEventListener('input',function(){sinkron(w,cfg);});
+    w._cfg=cfg;sinkron(w,cfg);
+  }
+  // kolom bisa dibuat belakangan (modal) dan nilainya diisi lewat kode, jadi dipantau berkala
+  setInterval(function(){CFG.forEach(function(c){pasang(c);var inp=document.getElementById(c.id);if(inp&&inp.nextElementSibling&&inp.nextElementSibling.classList.contains('upf'))sinkron(inp.nextElementSibling,c);});},700);
 })();
 </script>
 </body>
