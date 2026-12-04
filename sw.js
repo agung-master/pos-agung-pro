@@ -1,6 +1,6 @@
-const C='pos-v7';
+const C='pos-v8';
 const CDN=/^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//;
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(['./','index.html'].map(u=>c.add(u).catch(()=>{})))));self.skipWaiting();});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(['./','index.html','layar-pelanggan.html'].map(u=>c.add(u).catch(()=>{})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim()));});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.headers.has('range')||/script\.google(usercontent)?\.com/.test(r.url))return;
 if(r.cache==='only-if-cached'&&r.mode!=='same-origin')return;

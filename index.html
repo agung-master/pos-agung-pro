@@ -6,7 +6,7 @@
 // ==================================================================================
 // >>>>>>>>>>  TEMPEL DISINI URL CODE.GS (WEB APP, berakhiran /exec) DI BAWAH INI  <<<<<<<<<<
 // ==================================================================================
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHD7jD09F_jD-D5fkBDMLKg_Y1a8Wr0-NLr-4AtL27HSfiGFVS8AJdR8mTCItQiSl1/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzaJ3cfysafnOEv40g95wEycpdWcJR5-BxsgoEITuX7Xty-V4Sng0SSPl0AsI6RZDko/exec";
 // >>>>>>>>>>  SELESAI. Ini SATU-SATUNYA tempat URL diisi (dipakai kasir dan halaman pesan pelanggan)  <<<<<<<<<<
 
 // MODE PELANGGAN (Pesan di Meja): dibuka dari QR meja, yaitu alamat aplikasi ini + ?c=..&m=..&k=..
@@ -1009,7 +1009,7 @@ body{background:#eef4ff;background-image:radial-gradient(1100px 520px at 12% -8%
 <div id="page-1" class="page-content">
   <div class="dash-bg">
     <div class="container-max">
-      <div class="dash-card shift-bar"><div class="sb-av" id="sb-av">-</div><div class="sb-main"><div class="sb-greet"><span id="sb-greet">Halo,</span> <b id="dash-nama-kasir">-</b> <span class="bdg">(<span id="dash-role-kasir">-</span>)</span></div><div class="sb-info" id="sb-info"></div></div><div class="sb-act"><span class="sb-logo" id="sb-logo"></span><button class="sb-btn" id="sb-tutup" onclick="bukaModalTutupKas()"><i class="fa-solid fa-cash-register"></i> Tutup Kas</button></div></div>
+      <div class="dash-card shift-bar"><div class="sb-av" id="sb-av">-</div><div class="sb-main"><div class="sb-greet"><span id="sb-greet">Halo,</span> <b id="dash-nama-kasir">-</b> <span class="bdg">(<span id="dash-role-kasir">-</span>)</span></div><div class="sb-info" id="sb-info"></div></div><div class="sb-act"><span class="sb-logo" id="sb-logo"></span><button class="sb-btn" id="sb-lp-set" style="background:#475569;padding:9px 11px" onclick="aturMenuLayarPelanggan()" title="Atur menu yang tampil di layar pelanggan"><i class="fa-solid fa-sliders"></i></button><button class="sb-btn" id="sb-lp" style="background:#2563eb" onclick="bukaLayarPelanggan()" title="Buka layar kedua untuk pelanggan"><i class="fa-solid fa-desktop"></i> Layar Pelanggan</button><button class="sb-btn" id="sb-tutup" onclick="bukaModalTutupKas()"><i class="fa-solid fa-cash-register"></i> Tutup Kas</button></div></div>
 
       <div class="dash-card dash-summary">
         <div class="dash-head">
@@ -2612,7 +2612,7 @@ var logoutSetelahTutupKas=false;
 var sudahTutupKasHariIni=window.sudahTutupKasHariIni=function sudahTutupKasHariIni(){return localStorage.getItem('pos_tutup_kas')===getLocalDateString();}
 // Hapus data sesi, tetapi pertahankan pengaturan tampilan (urutan menu dashboard) agar tidak hilang saat logout
 var bersihkanSesi=window.bersihkanSesi=function bersihkanSesi(){
-  const simpan=['pos_menu_order','pos_device_id','pos_logout_tertunda','pos_kelola_pref','pos_cabang_cache','pos_kds_stasiun','pos_qr_base','pos_nama_login','ao_q','ao_q_gagal'],cad={};
+  const simpan=['pos_menu_order','pos_device_id','pos_logout_tertunda','pos_kelola_pref','pos_cabang_cache','pos_kds_stasiun','pos_qr_base','pos_nama_login','pos_lp_sembunyi','pos_lp_izin','ao_q','ao_q_gagal'],cad={};
   simpan.forEach(function(k){const v=localStorage.getItem(k);if(v!==null)cad[k]=v;});
   Object.keys(localStorage).forEach(function(k){if(/^pos_(fav|recent)_/.test(k)){const v=localStorage.getItem(k);if(v!==null)cad[k]=v;}});
   localStorage.clear();
@@ -8813,6 +8813,123 @@ var r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,x=e.clientX-r.lef
 var s=document.createElement('span');s.className='rpl';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+x+'px;top:'+y+'px';
 if(getComputedStyle(t).position==='static')t.style.position='relative';
 t.appendChild(s);s.addEventListener('animationend',function(){s.remove();});},{passive:true});})();
+</script>
+<script>
+/* ===== LAYAR PELANGGAN (layar kedua, pelanggan bisa memilih menu) ===== */
+(function(){
+  if(window.__LP)return;window.__LP=1;
+  var CH=null,win=null,timer=null,lastS='',lastM='',tick=0;
+  try{CH=new BroadcastChannel('pos_layar_pelanggan');}catch(e){}
+  function kirim(m){try{if(CH)CH.postMessage(m);else localStorage.setItem('pos_lp_msg',JSON.stringify(Object.assign({ts:Date.now()},m)));}catch(e){}}
+  function ls(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
+  function izin(){return ls('pos_lp_izin','1')!=='0';}
+  function sembunyi(){try{return new Set(JSON.parse(ls('pos_lp_sembunyi','[]'))||[]);}catch(e){return new Set();}}
+  function simpanSembunyi(s){try{localStorage.setItem('pos_lp_sembunyi',JSON.stringify(Array.from(s)));}catch(e){}}
+  function MM(){return(typeof masterMenu!=='undefined'&&Array.isArray(masterMenu))?masterMenu:[];}
+  function toko(){var S=(typeof pengaturanToko!=='undefined'&&pengaturanToko)||{};return{nama:S.nama_toko||'',slogan:S.slogan||'',logo:S.logo_url||''};}
+  function namaLengkap(m){var n=String(m.Nama_Menu||'');if(m.Nama_Varian)return n+' - '+m.Nama_Varian;var v=[m.Ukuran,m.Warna].filter(Boolean);return v.length?n+' - '+v.join(' / '):n;}
+  // menu yang bisa dipilih: induk varian disembunyikan (variannya yang tampil), item KUST- diabaikan
+  function daftarDasar(){
+    var mm=MM(),induk=new Set();
+    mm.forEach(function(m){var p=String(m.ID_Induk||'').trim();if(p&&p!==String(m.ID_Menu).trim())induk.add(p);});
+    return mm.filter(function(m){return m&&m.Nama_Menu&&!String(m.ID_Menu||'').startsWith('KUST-')&&!induk.has(String(m.ID_Menu).trim());});
+  }
+  function dataMenu(){
+    var sb=sembunyi();
+    return daftarDasar().filter(function(m){return !sb.has(String(m.ID_Menu));}).map(function(m){
+      return{id:String(m.ID_Menu),n:namaLengkap(m),k:String(m.Kategori||''),h:parseFloat(m.Harga)||0,g:m.Gambar_URL||m.Gambar||'',hab:(parseFloat(m.Stok)||0)<=0};
+    });
+  }
+  function dataState(){
+    var ks=(typeof keranjang!=='undefined'&&Array.isArray(keranjang))?keranjang:[];
+    return{t:'state',toko:toko(),total:(typeof grandTotal!=='undefined'?Number(grandTotal)||0:0),
+      items:ks.map(function(k){return{id:String(k.ID_Menu),n:String(k.Nama_Menu||''),q:Number(k.qty)||0,h:Number(k.Harga)||0,t:Number(k.totalHarga!=null?k.totalHarga:(k.Harga*k.qty))||0,c:k.catatan&&k.catatan!=='Bonus'?String(k.catatan):'',b:!!k.isBonus};})};
+  }
+  function sinkron(force){
+    if(!win||win.closed){stop();return;}
+    var s=dataState(),js=JSON.stringify(s);
+    if(force||js!==lastS){lastS=js;kirim(s);}
+    if(force||tick%6===0){var m={t:'menu',toko:toko(),boleh:izin(),menu:dataMenu()},jm=JSON.stringify(m);if(force||jm!==lastM){lastM=jm;kirim(m);}}
+    tick++;
+  }
+  function labelTombol(){var b=document.getElementById('sb-lp');if(b)b.innerHTML='<i class="fa-solid fa-desktop"></i> Layar Pelanggan'+(win&&!win.closed?' ●':'');}
+  function stop(){if(timer){clearInterval(timer);timer=null;}win=null;labelTombol();}
+  function mulai(){if(timer)clearInterval(timer);timer=setInterval(function(){sinkron(false);},500);labelTombol();}
+  // ---- perintah dari layar pelanggan ----
+  function qtyDiKeranjang(id){var k=(typeof keranjang!=='undefined'?keranjang:[]).find(function(x){return String(x.ID_Menu).trim()===String(id).trim()&&!x.isBonus;});return k?k.qty:0;}
+  function perintah(m){
+    if(!izin())return;
+    try{if(!localStorage.getItem('pos_token'))return;}catch(e){return;}
+    var mm=MM().find(function(x){return String(x.ID_Menu).trim()===String(m.id).trim();});
+    if(!mm)return;
+    var stok=parseFloat(mm.Stok)||0,ada=qtyDiKeranjang(m.id);
+    if(m.t==='tambah'){
+      if(stok<=0||ada+1>stok){kirim({t:'info',pesan:'Maaf, stok '+mm.Nama_Menu+' tidak mencukupi'});return;}
+      if(typeof tambahKeKeranjang==='function')tambahKeKeranjang(mm);
+    }else if(m.t==='ubah'){
+      var dl=parseInt(m.delta,10);if(!dl||!ada)return;
+      if(dl>0&&ada+dl>stok){kirim({t:'info',pesan:'Maaf, stok '+mm.Nama_Menu+' tidak mencukupi'});return;}
+      if(typeof ubahQty==='function')ubahQty(m.id,dl>0?1:-1);
+    }
+    sinkron(true);
+  }
+  function terimaKasir(m){
+    if(!m||!m.t)return;
+    if(m.t==='minta'){if(win&&!win.closed){lastS='';lastM='';sinkron(true);}}
+    else if(m.t==='tambah'||m.t==='ubah'){if(win&&!win.closed)perintah(m);}
+  }
+  if(CH)CH.onmessage=function(e){terimaKasir(e.data);};
+  window.addEventListener('storage',function(e){
+    if(e.key==='pos_lp_minta')terimaKasir({t:'minta'});
+    else if(e.key==='pos_lp_cmd'&&e.newValue){try{terimaKasir(JSON.parse(e.newValue));}catch(_){}}
+  });
+  window.bukaLayarPelanggan=function(){
+    if(win&&!win.closed){win.focus();sinkron(true);return;}
+    win=window.open('layar-pelanggan.html','layar_pelanggan','popup=yes,width=1280,height=720');
+    if(!win){alert('Pop-up diblokir browser. Izinkan pop-up untuk situs ini, lalu klik tombol Layar Pelanggan lagi.');return;}
+    mulai();setTimeout(function(){sinkron(true);},800);
+    try{if(window.getScreenDetails){window.getScreenDetails().then(function(d){
+      var o=d.screens.find(function(s){return s!==d.currentScreen;});
+      if(o&&win&&!win.closed){win.moveTo(o.availLeft,o.availTop);win.resizeTo(o.availWidth,o.availHeight);}
+    }).catch(function(){});}}catch(e){}
+  };
+  // ---- jendela atur menu yang tampil ----
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  window.aturMenuLayarPelanggan=function(){
+    var ov=document.getElementById('lp-atur');if(ov)ov.remove();
+    ov=document.createElement('div');ov.id='lp-atur';
+    ov.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px';
+    ov.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:14px;width:min(560px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,Arial,sans-serif">'
+     +'<div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;font-weight:800;font-size:16px">Atur Layar Pelanggan</div>'
+     +'<div style="padding:12px 18px;border-bottom:1px solid #e2e8f0"><label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" id="lp-izin"> Izinkan pelanggan memilih menu sendiri (pesanan masuk ke keranjang kasir)</label></div>'
+     +'<div style="padding:10px 18px;display:flex;gap:8px;flex-wrap:wrap"><input id="lp-cari" placeholder="Cari menu…" style="flex:1;min-width:140px;padding:8px;border:1px solid #cbd5e1;border-radius:8px"><select id="lp-kat" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></select></div>'
+     +'<div style="padding:0 18px 8px;display:flex;gap:8px;flex-wrap:wrap"><button id="lp-semua" style="padding:6px 10px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;font-size:12px;cursor:pointer">Tampilkan semua yang terlihat</button><button id="lp-none" style="padding:6px 10px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;font-size:12px;cursor:pointer">Sembunyikan semua yang terlihat</button><span id="lp-ket" style="margin-left:auto;font-size:12px;color:#64748b;align-self:center"></span></div>'
+     +'<div id="lp-list" style="overflow-y:auto;padding:0 18px 10px;flex:1;min-height:160px"></div>'
+     +'<div style="padding:12px 18px;border-top:1px solid #e2e8f0;text-align:right"><button id="lp-tutup" style="padding:9px 18px;border:0;background:#2563eb;color:#fff;border-radius:8px;font-weight:700;cursor:pointer">Selesai</button></div></div>';
+    document.body.appendChild(ov);
+    var base=daftarDasar(),sb=sembunyi(),$=function(i){return document.getElementById(i);};
+    var kats=['Semua kategori'];base.forEach(function(m){var k=m.Kategori||'Lainnya';if(kats.indexOf(k)<0)kats.push(k);});
+    $('lp-kat').innerHTML=kats.map(function(k){return'<option>'+esc(k)+'</option>';}).join('');
+    $('lp-izin').checked=izin();
+    $('lp-izin').onchange=function(){try{localStorage.setItem('pos_lp_izin',this.checked?'1':'0');}catch(e){}if(win&&!win.closed)sinkron(true);};
+    function terlihat(){var q=$('lp-cari').value.trim().toLowerCase(),k=$('lp-kat').value;
+      return base.filter(function(m){return(k==='Semua kategori'||(m.Kategori||'Lainnya')===k)&&(!q||namaLengkap(m).toLowerCase().indexOf(q)>=0);});}
+    function ket(){$('lp-ket').textContent=(base.length-sb.size)+' dari '+base.length+' menu tampil';}
+    function gambar(){var v=terlihat();
+      $('lp-list').innerHTML=v.length?v.map(function(m){var id=String(m.ID_Menu);
+        return'<label style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:13px"><input type="checkbox" data-id="'+esc(id)+'"'+(sb.has(id)?'':' checked')+'><span style="flex:1">'+esc(namaLengkap(m))+'<br><small style="color:#64748b">'+esc(m.Kategori||'Lainnya')+'</small></span><b>Rp '+(parseFloat(m.Harga)||0).toLocaleString('id-ID')+'</b></label>';}).join(''):'<div style="padding:20px;color:#94a3b8;text-align:center">Tidak ada menu</div>';
+      ket();}
+    function terapkan(){simpanSembunyi(sb);ket();if(win&&!win.closed)sinkron(true);}
+    $('lp-list').onchange=function(e){var c=e.target;if(!c.dataset||!c.dataset.id)return;if(c.checked)sb.delete(c.dataset.id);else sb.add(c.dataset.id);terapkan();};
+    $('lp-cari').oninput=gambar;$('lp-kat').onchange=gambar;
+    $('lp-semua').onclick=function(){terlihat().forEach(function(m){sb.delete(String(m.ID_Menu));});terapkan();gambar();};
+    $('lp-none').onclick=function(){terlihat().forEach(function(m){sb.add(String(m.ID_Menu));});terapkan();gambar();};
+    $('lp-tutup').onclick=function(){ov.remove();};
+    ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+    gambar();
+  };
+  window.addEventListener('beforeunload',function(){try{if(win&&!win.closed)win.close();}catch(e){}});
+})();
 </script>
 </body>
 </html>
