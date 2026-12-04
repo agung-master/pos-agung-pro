@@ -6,7 +6,7 @@
 // ==================================================================================
 // >>>>>>>>>>  TEMPEL DISINI URL CODE.GS (WEB APP, berakhiran /exec) DI BAWAH INI  <<<<<<<<<<
 // ==================================================================================
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyEVVaTyzoWQIJjclgG0EFMsqpfp7aCErZXjo6dUvjiEWoD8bAisc68zg6qpFop8Kbe/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz8nycYEt6NAl1l-KVETL5cHX7pn6_6e_e3tGuMPfUKtn3bm2f3CGErjxH58TQEFD8/exec";
 // >>>>>>>>>>  SELESAI. Ini SATU-SATUNYA tempat URL diisi (dipakai kasir dan halaman pesan pelanggan)  <<<<<<<<<<
 
 // MODE PELANGGAN (Pesan di Meja): dibuka dari QR meja, yaitu alamat aplikasi ini + ?c=..&m=..&k=..
@@ -9013,8 +9013,23 @@ t.appendChild(s);s.addEventListener('animationend',function(){s.remove();});},{p
     w._cfg=cfg;sinkron(w,cfg);
   }
   // kolom bisa dibuat belakangan (modal) dan nilainya diisi lewat kode, jadi dipantau berkala
-  setInterval(function(){CFG.forEach(function(c){pasang(c);var inp=document.getElementById(c.id);if(inp&&inp.nextElementSibling&&inp.nextElementSibling.classList.contains('upf'))sinkron(inp.nextElementSibling,c);});},700);
+  setInterval(function(){CFG.forEach(function(c){pasang(c);var inp=document.getElementById(c.id);if(inp&&inp.nextElementSibling&&inp.nextElementSibling.classList.contains('upf'))sinkron(inp.nextElementSibling,c);});},1500);
 })();
 </script>
+<style id="perf-patch">
+/* ===== PERBAIKAN PERFORMA SCROLL ===== */
+/* blur latar penuh layar + animasi tak berujung di belakangnya membuat setiap frame digambar ulang */
+.modal-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(8,20,60,.72)!important}
+.modal-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:0 12px 30px -10px rgba(8,20,60,.45)!important}
+.dash-nav,.bottom-nav-bar,.badge-kategori{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.dash-nav{background:rgba(238,244,255,.98)!important}
+.bottom-nav-bar{background:rgba(255,255,255,.98)!important}
+.badge-kategori{background:rgba(255,255,255,.96)!important}
+/* animasi dekoratif yang berjalan terus di dashboard */
+.sb-av,#btn-proses-bayar::after{animation:none!important}
+#btn-proses-bayar::after{display:none!important}
+.dn-m.telat{animation-duration:2.6s!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </body>
 </html>
